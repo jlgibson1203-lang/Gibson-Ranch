@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Checkout | Gibson Ranch</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Jost:wght@300;400;500&family=Satisfy&display=swap" rel="stylesheet"/>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBF5EC;font-family:'Jost',sans-serif;color:#2c2c2c;text-align:center;padding:24px}
+.wrap{max-width:480px;width:100%}img.logo{width:110px;margin-bottom:14px}h1{font-family:'Satisfy',cursive;font-weight:400;font-size:42px;color:#5A8BAA;margin:0 0 10px}
+p{font-size:15px;color:#777;line-height:1.7;margin:0 auto 22px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid rgba(90,139,170,.2);border-radius:4px;padding:12px 14px;margin-bottom:10px;text-align:left}
+.item span{font-size:15px}.item small{display:block;color:#999;font-size:13px}
+a.btn{display:inline-block;background:#5A8BAA;color:#fff;text-decoration:none;padding:11px 22px;font-size:11px;letter-spacing:2.5px;text-transform:uppercase;border-radius:2px;white-space:nowrap}
+a.back{color:#5A8BAA;font-size:13px}</style>
+<script src="products.js"></script></head>
+<body><div class="wrap"><img class="logo" src="images/gibson-ranch-logo.png" alt="Gibson Ranch"/><h1>Checkout</h1><div id="out"><p>Taking you to checkout...</p></div>
+<p><a class="back" href="/">Back to the Ranch</a></p></div>
+<script>
+(function(){
+  var out=document.getElementById('out');
+  var raw=new URLSearchParams(location.search).get('products')||'';
+  var byId={};(window.PRODUCTS||[]).forEach(function(p){byId[p.id]=p;});
+  var items=[];
+  raw.split(',').forEach(function(part){
+    part=part.trim(); if(!part) return;
+    var i=part.lastIndexOf(':'); var id=i>0?part.slice(0,i):part; var qty=i>0?parseInt(part.slice(i+1),10)||1:1;
+    var p=byId[id]; if(p&&p.stripeLink&&p.available!==false) items.push({p:p,qty:qty});
+  });
+  if(items.length===1&&items[0].qty===1){location.replace(items[0].p.stripeLink);return;}
+  if(!items.length){out.innerHTML='<p>We couldn\'t find that item. You can shop everything on our site.</p><a class="btn" href="/">Shop Gibson Ranch</a>';return;}
+  var h='<p>Each piece checks out on its own. Tap Pay for each one below.</p>';
+  items.forEach(function(it){h+='<div class="item"><span>'+it.p.title+'<small>$'+it.p.price+(it.qty>1?' each, quantity '+it.qty+' (you can change quantity at checkout if offered)':'')+'</small></span><a class="btn" href="'+it.p.stripeLink+'" target="_blank" rel="noopener">Pay</a></div>';});
+  out.innerHTML=h;
+})();
+</script></body></html>
